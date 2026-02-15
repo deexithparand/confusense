@@ -1,0 +1,17 @@
+# Node modules
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+server/dist/
+client/build/
+client/.svelte-kit/
+
+# Environment files
+.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
