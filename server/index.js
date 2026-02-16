@@ -4,6 +4,7 @@ import http from "http";
 import { Server } from "socket.io";
 
 import { corsOptions } from "./cors.js";
+import { registerSessionSocket } from "./sockets/sessionSocket.js";
 
 const app = express();
 
@@ -22,23 +23,12 @@ const io = new Server(server, {
   cors: corsOptions,
 });
 
-io.on("connection", (socket) => {
-  console.log("Client connected:", socket.id);
+// Modular socket layer
+registerSessionSocket(io);
 
-  socket.on("disconnect", () => {
-    console.log("Client disconnected:", socket.id);
-  });
-});
-
-io.on("create_session", ({}) => {
-})
-
+// Port Number
 const PORT = 3000;
 
 server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
-
-// utils
-const generateId = () => Math.random().toString(36).substring(2, 9);
-

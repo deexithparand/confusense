@@ -9,7 +9,6 @@ Session Structure:
   title,
   ownerName,
   ownerId,
-  meetingId,
 
   participants: Map<participantId, { id, name }>
 
@@ -27,13 +26,12 @@ Session Structure:
 }
 */
 
-export function createSession({ id, title, ownerName, ownerId, meetingId }) {
+export function createSession({ id, title, ownerName, ownerId }) {
   const session = {
     id,
     title,
     ownerName,
     ownerId,
-    meetingId,
 
     participants: new Map(),
 
@@ -64,4 +62,49 @@ export function deleteSession(sessionId) {
 
 export function getAllSessions() {
   return sessions;
+}
+
+// Cast a vote
+export function castVote(sessionId, participantId, newVote) {
+  const session = sessions.get(sessionId);
+  if (!session) return null;
+
+  const participant = session.participants.get(participantId);
+  if (!participant) return null; 
+
+  const { votes, questions } = session;
+
+  // Remove participant from all vote buckets
+  Object.values(votes).forEach((bucket) => bucket.delete(participantId));
+
+  // Add to new vote bucket
+  votes[newVote].add(participantId);
+
+  // Move participant's questions to new bucket
+  const categories = ["understood", "somewhat", "notUnderstood"];
+  categories.forEach((category) => {
+    questions[category].forEach((question, questionId) => {
+      if (question.participantId === participantId) {
+        questions[category].delete(questionId);
+        questions[newVote].set(questionId, question);
+      }
+    });
+  });
+
+  return {
+    understood: votes.understood.size,
+    somewhat: votes.somewhat.size,
+    notUnderstood: votes.notUnderstood.size,
+  };
+}
+
+// Add participant with server-generated ID
+export function joinSession(sessionId, participant) {
+  const session = sessions.get(sessionId);
+  if (!session) return null;
+
+  // participant.id should already be unique UUID
+  session.participants.set(participant.id, participant);
+
+  return session;
 }
